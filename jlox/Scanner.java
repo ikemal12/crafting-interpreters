@@ -1,11 +1,11 @@
-package com.craftinginterpreters.lox;
+package jlox;
 
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
 
-import static com.craftinginterpreters.lox.TokenType.*;
+import static jlox.TokenType.*;
 
 class Scanner {
     private final String source;
@@ -19,7 +19,7 @@ class Scanner {
         this.source = source;
     }
 
-    list<Token> scanTokens() {
+    List<Token> scanTokens() {
         while (!isAtEnd()) {
             // We are at the beginning of the next lexeme.
             start = current;
@@ -163,7 +163,6 @@ class Scanner {
 
         addToken(NUMBER, Double.parseDouble(source.substring(start, current)));
     }
-}
 
 private void identifier() {
     while (isAlphaNumeric(peek())) advance();
@@ -204,4 +203,4 @@ static {
     keywords.put("true",   TRUE);
     keywords.put("var",    VAR);
     keywords.put("while",  WHILE);
-}
+}}

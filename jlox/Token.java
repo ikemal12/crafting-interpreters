@@ -1,4 +1,4 @@
-package com.craftinginterpreters.lox;
+package jlox;
 
 public class Token {
     final TokenType type;
