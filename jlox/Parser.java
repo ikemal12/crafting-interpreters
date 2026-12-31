@@ -167,7 +167,7 @@ public class Parser {
         return new Stmt.Expression(expr);
     }
 
-    private Smt.Function function(String kind) {
+    private Stmt.Function function(String kind) {
         Token name = consume(IDENTIFIER, "Expect " + kind + " name.");
         consume(LEFT_PAREN, "Expect '(' after " + kind + " name.");
         List<Token> parameters = new ArrayList<>();
@@ -426,6 +426,8 @@ public class Parser {
                 case PRINT:
                 case RETURN:
                     return;
+                default:
+                    // Do nothing.
             }
 
             advance();

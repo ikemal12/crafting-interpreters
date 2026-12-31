@@ -17,6 +17,7 @@ public class GenerateAst {
                 "Binary   : Expr left, Token operator, Expr right",
                 "Get      : Expr object, Token name",
                 "Grouping : Expr expression",
+                "Call     : Expr callee, Token paren, List<Expr> arguments",
                 "Literal  : Object value",
                 "Logical   : Expr left, Token operator, Expr right",
                 "Set      : Expr object, Token name, Expr value",
@@ -30,7 +31,7 @@ public class GenerateAst {
                 "Block      : List<Stmt> statements",
                 "Class      : Token name, Expr.Variable superclass," + " List<Stmt.Function> methods",
                 "Expression : Expr expression",
-                "Function    : Token name, List<Token> params" + " List<Stmt> body",
+                "Function   : Token name, List<Token> params," + " List<Stmt> body",
                 "If         : Expr condition, Stmt thenBranch," + " Stmt elseBranch",
                 "Print      : Expr expression",
                 "Return     : Token keyword, Expr value",
@@ -39,13 +40,11 @@ public class GenerateAst {
         ));
     }
 
-    private static void defineAst(
-            String outputDir, String baseName, List<String> types)
-            throws IOException {
+    private static void defineAst(String outputDir, String baseName, List<String> types) throws IOException {
         String path = outputDir + "/" + baseName + ".java";
         PrintWriter writer = new PrintWriter(path, "UTF-8");
 
-        writer.println("package com.craftinginterpreters.lox;");
+        writer.println("package jlox;");
         writer.println();
         writer.println("import java.util.List;");
         writer.println();
@@ -68,24 +67,19 @@ public class GenerateAst {
         writer.close();
     }
 
-    private static void defineVisitor(
-            PrintWriter writer, String baseName, List<String> types) {
+    private static void defineVisitor(PrintWriter writer, String baseName, List<String> types) {
         writer.println("  interface Visitor<R> {");
 
         for (String type : types) {
             String typeName = type.split(":")[0].trim();
-            writer.println("    R visit" + typeName + baseName + "(" +
-                    typeName + " " + baseName.toLowerCase() + ");");
+            writer.println("    R visit" + typeName + baseName + "(" + typeName + " " + baseName.toLowerCase() + ");");
         }
 
         writer.println("  }");
     }
 
-    private static void defineType(
-            PrintWriter writer, String baseName,
-            String className, String fieldList) {
-        writer.println("  static class " + className + " extends " +
-                baseName + " {");
+    private static void defineType(PrintWriter writer, String baseName, String className, String fieldList) {
+        writer.println("  static class " + className + " extends " + baseName + " {");
 
         // Constructor.
         writer.println("    " + className + "(" + fieldList + ") {");

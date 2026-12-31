@@ -49,8 +49,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         Object object = evaluate(expr.object);
 
         if (!(object instanceof LoxInstance)) {
-            throw new RuntimeError(expr.name,
-                "Only instances have fields.");
+            throw new RuntimeError(expr.name, "Only instances have fields.");
         }
 
         Object value = evaluate(expr.value);
@@ -65,8 +64,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         LoxInstance object = (LoxInstance)environment.getAt(distance - 1, "this");
         LoxFunction method = superclass.findMethod(expr.method.lexeme);
         if (method == null) {
-            throw new RuntimeError(expr.method,
-                "Undefined property '" + expr.method.lexeme + "'.");
+            throw new RuntimeError(expr.method, "Undefined property '" + expr.method.lexeme + "'.");
         }
         return method.bind(object);
     }
@@ -76,7 +74,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         return lookUpVariable(expr.keyword, expr);
     }
 
-    void interpret(Expr expression) {
+    void interpret(List<Stmt> expression) {
         try {
             for (Stmt statement : expression) {
                 execute(statement);
@@ -96,10 +94,9 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
                 return -(double)right;
             case BANG:
                 return !isTruthy(right);
+            default:
+                throw new RuntimeError(expr.operator, "Unknown operator.");
         }
-
-        // Unreachable.
-        return null;
     }
 
     @Override
@@ -123,7 +120,6 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
 
     private void checkNumberOperands(Token operator, Object left, Object right) {
         if (left instanceof Double && right instanceof Double) return;
-
         throw new RuntimeError(operator, "Operands must be numbers.");
     }
 
@@ -136,7 +132,6 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     private boolean isEqual(Object a, Object b) {
         if (a == null && b == null) return true;
         if (a == null) return false;
-
         return a.equals(b);
     }
 
@@ -196,8 +191,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         if (stmt.superclass != null) {
             superclass = evaluate(stmt.superclass);
             if (!(superclass instanceof LoxClass)) {
-                throw new RuntimeError(stmt.superclass.name,
-                    "Superclass must be a class.");
+                throw new RuntimeError(stmt.superclass.name, "Superclass must be a class.");
             }
         }
 
@@ -206,8 +200,8 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
             environment = new Environment(environment);
             environment.define("super", superclass);
         }
-        Map<String, LoxFunction> methods = new HashMap<>();
 
+        Map<String, LoxFunction> methods = new HashMap<>();
         for (Stmt.Function method : stmt.methods) {
             LoxFunction function = new LoxFunction(method, environment, method.name.lexeme.equals("init"));
             methods.put(method.name.lexeme, function);
@@ -255,7 +249,6 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     public Void visitReturnStmt(Stmt.Return stmt) {
         Object value = null;
         if (stmt.value != null) value = evaluate(stmt.value);
-
         throw new Return(value);
     }
 
@@ -332,10 +325,13 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
                     return (String)left + (String)right;
                 }
 
-                throw new RuntimeError(expr.operator,
-                    "Operands must be two numbers or two strings.");
+                throw new RuntimeError(expr.operator, "Operands must be two numbers or two strings.");
+            default:
+                throw new RuntimeError(expr.operator, "Unknown operator.");
 
         }
+
+    }
 
     @Override
     public Object visitCallExpr(Expr.Call expr) {
@@ -347,15 +343,12 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         }
 
         if (!(callee instanceof LoxCallable)) {
-            throw new RuntimeError(expr.paren,
-                "Can only call functions and classes.");
+            throw new RuntimeError(expr.paren, "Can only call functions and classes.");
         }
 
         LoxCallable function = (LoxCallable)callee;
         if (arguments.size() != function.arity()) {
-            throw new RuntimeError(expr.paren, "Expected " +
-                function.arity() + " arguments but got " +
-                arguments.size() + ".");
+            throw new RuntimeError(expr.paren, "Expected " + function.arity() + " arguments but got " + arguments.size() + ".");
         }
         
         return function.call(this, arguments);
@@ -367,10 +360,7 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         if (object instanceof LoxInstance) {
             return ((LoxInstance)object).get(expr.name);
         }
-
-        throw new RuntimeError(expr.name,
-            "Only instances have properties.");
+        throw new RuntimeError(expr.name, "Only instances have properties.");
     }
 
-    
 }
